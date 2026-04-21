@@ -2,6 +2,7 @@ package com.example.bookstore_mongodb.controller;
 
 import com.example.bookstore_mongodb.entity.User;
 import com.example.bookstore_mongodb.repository.UserRepository;
+import com.example.bookstore_mongodb.service.BookService;
 import com.example.bookstore_mongodb.util.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +24,8 @@ public class AuthController {
     @Autowired private AuthenticationManager authManager;
     @Autowired private UserDetailsService userDetailsService;
     @Autowired private JwtUtil jwtUtil;
+    @Autowired
+    private BookService bookService;
 
     // ── POST /api/auth/register ───────────────────────────────────────
     @PostMapping("/register")
@@ -66,4 +69,18 @@ public class AuthController {
 
         return ResponseEntity.ok(Map.of("token", token));
     }
+
+    // DELETE /api/books/{id}
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteBook(@PathVariable String id){
+        if (bookService.deleteBook(id)) {
+            // return 200
+            return ResponseEntity.ok(Map.of("message", "Book deleted successfully"));
+        } else {
+            // retunr 400
+            return ResponseEntity.status(404).body(Map.of("error", "Book not found"));
+        }
+
+    }
+
 }
